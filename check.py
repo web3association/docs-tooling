@@ -4,23 +4,9 @@ import argparse
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 
+from mintlify_check import check_pages, lint, report
 from sync_to_mintlify import Converter, identify_site
-
-LINTER = Path(__file__).resolve().with_name("mintlify_check.pl")
-
-
-def error_count(path: Path, *, report: bool) -> int:
-    result = subprocess.run(
-        ["perl", str(LINTER), "--warn", str(path)], capture_output=True, text=True
-    )
-    errors = sum(line.startswith("  ERROR ") for line in result.stdout.splitlines())
-    if result.returncode != int(errors > 0) or not result.stdout:
-        raise ValueError(f"Could not lint {path} {result.stderr or result.stdout}")
-    if report:
-        print(result.stdout, end="")
-    return errors
 
 
 def check_edits(converter: Converter, base: str) -> bool:
@@ -42,21 +28,19 @@ def check_edits(converter: Converter, base: str) -> bool:
         print("No edited Web3 Association Markdown pages to lint.")
         return True
     success = True
-    with tempfile.TemporaryDirectory() as tmp:
-        previous = Path(tmp) / "previous.mdx"
-        for path in changed:
-            rel = converter.md_rel_to_mdx_rel(path.removeprefix(source + "/"), {})
-            current_errors = error_count(root / rel, report=True)
-            old = subprocess.run(
-                ["git", "show", f"{revision}:{rel}"], cwd=root, capture_output=True
-            )
-            base_errors = 0
-            if old.returncode == 0:
-                previous.write_bytes(old.stdout)
-                base_errors = error_count(previous, report=False)
-            if current_errors > base_errors:
-                print(f"{rel} has {current_errors - base_errors} new style errors.")
-                success = False
+    for path in changed:
+        rel = converter.md_rel_to_mdx_rel(path.removeprefix(source + "/"), {})
+        issues = lint((root / rel).read_text(encoding="utf-8"))
+        report(Path(rel), issues, warn=True)
+        current_errors = sum(not issue.warning for issue in issues)
+        old = subprocess.run(
+            ["git", "show", f"{revision}:{rel}"], cwd=root, capture_output=True, encoding="utf-8"
+        )
+        previous = lint(old.stdout) if old.returncode == 0 else []
+        base_errors = sum(not issue.warning for issue in previous)
+        if current_errors > base_errors:
+            print(f"{rel} has {current_errors - base_errors} new style errors.")
+            success = False
     return success
 
 
@@ -75,7 +59,7 @@ def main() -> int:
                 return 0 if check_edits(converter, args.base) else 1
             print("Web3 Association sync only. Supply --base to lint edited pages.")
             return 0
-        return subprocess.call(["perl", str(LINTER), "--warn", "."], cwd=root)
+        return check_pages([root])
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 2

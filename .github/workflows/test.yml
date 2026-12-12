@@ -18,5 +18,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: perl -c mintlify_check.pl
       - run: python3 -m unittest -v

@@ -4,7 +4,7 @@ One converter and one style checker serve the GitBook and Mintlify repositories 
 
 ## Work locally
 
-Use Python 3.11, Perl and Git. The scripts use the standard libraries. Clone this repository once alongside the resource checkouts.
+Use Python 3.11 and Git. All scripts use only the Python standard library. Clone this repository once alongside the resource checkouts.
 
 ```sh
 git clone https://github.com/web3association/docs-tooling.git
@@ -30,7 +30,7 @@ Generation updates MDX, images and the navigation in the existing `docs.json`. K
 The [action](action.yml) runs on Ubuntu after the resource workflow checks out the resource. Each workflow pins the action to a full commit SHA. Use that revision locally to reproduce a specific check.
 
 - A difference in generated files fails the check. Regenerate locally and review the diff.
-- The Perl checker reports errors and advisory warnings across the MDX pages. Only errors fail the check.
+- Style errors fail the check. Warnings are advisory. To check individual MDX pages or directories and see advisory warnings, run `python3 ../docs-tooling/mintlify_check.py --warn path/to/page.mdx`.
 - Web3 Association has a separate policy for existing style issues. For pull requests, each edited Markdown page must have no more errors than its base version. New pages must have none. Run `python3 ../docs-tooling/check.py --base origin/main` locally with the base revision available. Pushes without a base revision check synchronisation only.
 
 ## Change the tools
