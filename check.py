@@ -5,8 +5,13 @@ from pathlib import Path
 import subprocess
 import sys
 
+from gitbook_spacing import check_sources, spacing_issues
 from mintlify_check import check_pages, lint, report
 from sync_to_mintlify import Converter, identify_site
+
+
+def errors_in(issues) -> int:
+    return sum(not issue.warning for issue in issues)
 
 
 def check_edits(converter: Converter, base: str) -> bool:
@@ -28,19 +33,26 @@ def check_edits(converter: Converter, base: str) -> bool:
         print("No edited Web3 Association Markdown pages to lint.")
         return True
     success = True
-    for path in changed:
-        rel = converter.md_rel_to_mdx_rel(path.removeprefix(source + "/"), {})
-        issues = lint((root / rel).read_text(encoding="utf-8"))
-        report(Path(rel), issues, warn=True)
-        current_errors = sum(not issue.warning for issue in issues)
+
+    def previous(rel):
         old = subprocess.run(
             ["git", "show", f"{revision}:{rel}"], cwd=root, capture_output=True, encoding="utf-8"
         )
-        previous = lint(old.stdout) if old.returncode == 0 else []
-        base_errors = sum(not issue.warning for issue in previous)
-        if current_errors > base_errors:
-            print(f"{rel} has {current_errors - base_errors} new style errors.")
-            success = False
+        return old.stdout if old.returncode == 0 else None
+
+    for path in changed:
+        rel = converter.md_rel_to_mdx_rel(path.removeprefix(source + "/"), {})
+        for shown, checker, text in (
+            (rel, lint, (root / rel).read_text(encoding="utf-8")),
+            (path, spacing_issues, (root / path).read_text(encoding="utf-8")),
+        ):
+            issues = checker(text)
+            report(Path(shown), issues, warn=True)
+            old = previous(shown)
+            added = errors_in(issues) - (errors_in(checker(old)) if old is not None else 0)
+            if added > 0:
+                print(f"{shown} has {added} new style errors.")
+                success = False
     return success
 
 
@@ -59,7 +71,8 @@ def main() -> int:
                 return 0 if check_edits(converter, args.base) else 1
             print("Web3 Association sync only. Supply --base to lint edited pages.")
             return 0
-        return check_pages([root])
+        sources_ok = check_sources(root, converter.site.source)
+        return int(check_pages([root]) or not sources_ok)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 2

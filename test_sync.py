@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from check import check_edits
+from gitbook_spacing import check_sources
 from mintlify_check import lint
 from sites import SITES, identify_site
 from sync_to_mintlify import Converter
@@ -54,6 +55,24 @@ class TestSync(unittest.TestCase):
         self.assertIn("First.\n\n## Section\n\nText.\n\n**Label**", page)
         self.assertIn("code\n\n\nmore", page)
         self.assertEqual(lint(page), [])
+
+    def test_br_spacers_match_empty_lines(self):
+        c = self.fixture("tax")
+        outputs = []
+        for gap in ("\n\n", "<br>\n\n"):
+            (c.source / "README.md").write_text(
+                f"# Overview\n\nFirst.\n\n{gap}## Section\n\nText with a<br>break.\n"
+            )
+            outputs.append(c.build_desired_outputs()[0]["overview.mdx"])
+        self.assertEqual(outputs[0], outputs[1])
+        self.assertIn("a<br />break", outputs[1])
+
+    def test_source_spacing_check(self):
+        c = self.fixture("tax")
+        (c.source / "README.md").write_text("# Overview\n\nFirst.\n\n\n\n## Section\n")
+        self.assertFalse(check_sources(c.root, c.site.source))
+        (c.source / "README.md").write_text("# Overview\n\nFirst.\n\n<br>\n\n## Section\n")
+        self.assertTrue(check_sources(c.root, c.site.source))
 
     def test_unknown_site(self):
         (self.root / "gitbook-docs.yaml").write_text("site: {}")
