@@ -23,7 +23,7 @@ git diff
 
 Review new files as well as changes and commit the source and output together. Both commands accept the resource directory as a positional argument if the checkouts live elsewhere. To check generated files alone without writing, run `python3 ../docs-tooling/sync_to_mintlify.py --check`.
 
-Generation updates MDX, images and the navigation in the existing `docs.json`. Keep the site settings in that file. Old MDX files in the managed directories listed in [sites.py](sites.py) are removed. Most sites also remove stale files directly under `images/`. Contributors and Web3 Association copy all source assets and retain separately maintained images.
+Generation updates MDX, images and the navigation in the existing `docs.json`. Keep the site settings in that file. GitBook saves each spacer paragraph as three empty lines. Generation reduces these to one empty line outside code blocks, because `section-spacing.css` adds the visible gap in Mintlify, and the check rejects repeated empty lines. Old MDX files in the managed directories listed in [sites.py](sites.py) are removed. Most sites also remove stale files directly under `images/`. Contributors and Web3 Association copy all source assets and retain separately maintained images.
 
 ## Verification
 

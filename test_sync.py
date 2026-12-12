@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from check import check_edits
+from mintlify_check import lint
 from sites import SITES, identify_site
 from sync_to_mintlify import Converter
 
@@ -41,6 +42,18 @@ class TestSync(unittest.TestCase):
                 c = self.fixture(site.repository)
                 text, _ = c.build_desired_outputs()
                 self.assertIn(site.home + ".mdx", text)
+
+    def test_gitbook_spacers_become_single_empty_lines(self):
+        c = self.fixture("tax")
+        (c.source / "README.md").write_text(
+            "# Overview\n\nFirst.\n\n\n\n## Section\n\nText.\n\n\n\n**Label**\n\n"
+            "```\ncode\n\n\nmore\n```\n"
+        )
+        text, _ = c.build_desired_outputs()
+        page = text["overview.mdx"]
+        self.assertIn("First.\n\n## Section\n\nText.\n\n**Label**", page)
+        self.assertIn("code\n\n\nmore", page)
+        self.assertEqual(lint(page), [])
 
     def test_unknown_site(self):
         (self.root / "gitbook-docs.yaml").write_text("site: {}")

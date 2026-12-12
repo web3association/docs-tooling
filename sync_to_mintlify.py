@@ -160,6 +160,28 @@ def default_alt_from_filename(asset_name: str) -> str:
     return re.sub(r"[-_]+", " ", stem).strip()
 
 
+CODE_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+
+
+def collapse_blank_lines(text: str) -> str:
+    """GitBook saves a spacer paragraph as three empty lines. MDX needs one; CSS adds the gap."""
+    out: list[str] = []
+    fence = ""
+    for line in text.split("\n"):
+        opening = CODE_FENCE.match(line)
+        if fence:
+            out.append(line)
+            if opening and opening[1][0] == fence[0] and len(opening[1]) >= len(fence):
+                fence = ""
+            continue
+        if not line and out and not out[-1]:
+            continue
+        out.append(line)
+        if opening:
+            fence = opening[1]
+    return "\n".join(out)
+
+
 def strip_html_anchors(text: str) -> str:
     return re.sub(r"\s*<a\b[^>]*>.*?</a>\s*$", "", text).strip()
 
@@ -438,7 +460,7 @@ class Converter:
             fm_lines.append(f'description: "{yaml_escape(description)}"')
         fm_lines.append("---")
 
-        result = "\n".join(fm_lines) + "\n\n" + body.lstrip("\n")
+        result = "\n".join(fm_lines) + "\n\n" + collapse_blank_lines(body.lstrip("\n"))
         if not result.endswith("\n"):
             result += "\n"
         return result
