@@ -20,17 +20,6 @@ ASSOCIATION_IMG_STYLE = (
     'marginInlineStart: "auto", marginInlineEnd: "auto" }}'
 )
 
-BODY_URL_REWRITES = (
-    ("https://docs.treasuries.io", "https://docs.web3treasuries.org"),
-)
-
-EXTERNAL_URL_OVERRIDES = {
-    "https://web3economy.io/": "https://economy2.org/",
-    "https://web3economy.io": "https://economy2.org/",
-    "https://treasuries.io": "https://web3treasuries.org/",
-    "https://treasuries.io/": "https://web3treasuries.org/",
-}
-
 
 CENTER_IMG_STYLE = (
     'style={{ display: "block", height: "auto", maxWidth: "100%", '
@@ -447,10 +436,6 @@ class Converter:
             clean_target = target.strip()
             if clean_target.startswith("<") and clean_target.endswith(">"):
                 clean_target = clean_target[1:-1]
-            if self.site.association:
-                for old, new in BODY_URL_REWRITES:
-                    if clean_target.startswith(old):
-                        return f"[{label}]({new}{clean_target[len(old):]})"
             route = self.resolve_internal_href(md_rel, clean_target, route_by_md)
             if route:
                 return f"[{label}]({route})"
@@ -529,8 +514,6 @@ class Converter:
         def resolve_nav_id(label: str, target: str) -> str:
             if target.startswith(("http://", "https://")):
                 stub_rel = f"{group_slug}/{slugify(label)}.mdx"
-                if self.site.association:
-                    target = EXTERNAL_URL_OVERRIDES.get(target, target)
                 external_stubs.append((stub_rel, label, target))
                 return stub_rel[:-4]
             return self.md_rel_to_mdx_rel(target, route_by_md)[:-4]

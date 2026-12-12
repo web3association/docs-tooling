@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlsplit
 
 
 CONNECTIONS = "Connections to related resources"
@@ -13,20 +14,19 @@ STRUCTURAL = {
     "Overview", "Foreword and disclaimers", CONNECTIONS, "Glossary", "Sources and further reading",
 }
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
-RETIRED = re.compile(
-    r"(?:^|[/.])(?:treasuries\.io|contributors\.org|web3economy\.io)(?:[/:)\s]|$)"
-    r"|app\.gitbook\.com/"
-)
-APPROVED = re.compile(
-    r"^https?://(?:[a-z0-9-]+\.)*(?:economy2\.org|politics2\.org|web3treasuries\.org)(?:[/:?#]|$)"
-    r"|^https?://docs\.(?:nationalism\.io|contributionism\.io)(?:[/:?#]|$)"
-)
-RELATED = re.compile(
-    r"economy2|politics2|web3treasuries|treasuries\.io|nationalism\.io|contributionism\.io"
-    r"|contributors\.org|web3economy|gitbook"
+RETIRED_DOMAINS = ("treasuries.io", "web3economy.io")
+APPROVED_DOMAINS = ("economy2.org", "politics2.org", "web3treasuries.org")
+APPROVED_HOSTS = ("docs.nationalism.io", "docs.contributionism.io", "docs.contributors.org")
+RESOURCE_DOMAINS = (
+    *APPROVED_DOMAINS,
+    "nationalism.io",
+    "contributionism.io",
+    "contributors.org",
 )
 LINK = re.compile(r'\]\((https?://[^)\s]+)\)|href="(https?://[^"]+)"')
 SPACER = re.compile(r"&nbsp;|&#x20;|&#160;|[\u200b\u200c\ufeff\u00a0]|^\s*\u200d+\s*$")
+BOLD_LINK = re.compile(r"\[(\*\*|__)(?=\S)(?:(?:(?!\1).)*?\S)?\1\]\([^)\s]+\)")
+BOLD_SPAN = re.compile(r"(\*\*|__)(?=\S)(?:(?:(?!\1).)*?\S)?\1")
 
 
 @dataclass(frozen=True)
@@ -34,6 +34,60 @@ class Issue:
     line: int
     message: str
     warning: bool = False
+
+
+def host_matches(host: str, domain: str) -> bool:
+    return host == domain or host.endswith("." + domain)
+
+
+def url_issue(url: str) -> str | None:
+    """Return an error message if a resource URL targets a retired or unapproved host."""
+    host = (urlsplit(url).hostname or "").lower()
+    if not host:
+        return None
+    if host == "app.gitbook.com" or host.endswith(".gitbook.com"):
+        return f"link to a retired or unpublished host: {url}"
+    if any(host_matches(host, domain) for domain in RETIRED_DOMAINS):
+        return f"link to a retired or unpublished host: {url}"
+    if host in APPROVED_HOSTS or any(host_matches(host, domain) for domain in APPROVED_DOMAINS):
+        return None
+    if any(host_matches(host, domain) for domain in RESOURCE_DOMAINS):
+        return f"link outside the approved resource domains: {url}"
+    return None
+
+
+def is_bold_label(line: str) -> bool:
+    """Return True when a top-level line is a standalone bold label or linked bold source title."""
+    s = line.strip()
+    if not s or ("**" not in s and "__" not in s):
+        return False
+    pos = 0
+    n = len(s)
+    has_bold = False
+    while pos < n:
+        while pos < n and s[pos].isspace():
+            pos += 1
+        if pos >= n:
+            break
+        match = BOLD_LINK.match(s, pos) or BOLD_SPAN.match(s, pos)
+        if match:
+            has_bold = True
+            pos = match.end()
+            continue
+        if s[pos:] == ":" and has_bold:
+            return True
+        return False
+    return has_bold
+
+
+def check_prose_style(line_no: int, text: str, issues: list[Issue]) -> None:
+    if re.search("[‘’“”]", text):
+        issues.append(Issue(line_no, "curly quote or apostrophe; use straight ' and \""))
+    if re.search(r"\S - \S", text):
+        issues.append(Issue(line_no, "spaced hyphen used as a dash; use a comma, colon or unspaced em-dash", True))
+    dash_text = re.sub(r"(?<=\|)[ \t]+—[ \t]+(?=\|)", " ", text)
+    if re.search(r" — |\S —\S|\S— \S", dash_text):
+        issues.append(Issue(line_no, "spaced em-dash; use an unspaced em-dash", True))
 
 
 def metadata(text: str, issues: list[Issue]) -> tuple[str, int]:
@@ -44,22 +98,34 @@ def metadata(text: str, issues: list[Issue]) -> tuple[str, int]:
         return "", 0
     header = match[1]
 
-    def field(key: str) -> str:
+    def field(key: str) -> tuple[str, int]:
         found = re.search(rf'^{key}:[ \t]*"?(.*?)"?[ \t]*$', header, re.M)
-        return found[1] if found else ""
+        if not found:
+            return "", 0
+        line_no = header[:found.start()].count("\n") + 2
+        return found[1], line_no
 
-    title = field("title")
-    description = field("description")
+    title, title_line = field("title")
+    description, desc_line = field("description")
+    url, url_line = field("url")
     if not title:
         issues.append(Issue(1, "frontmatter has no title"))
-    if title and not field("url"):
+    else:
+        check_prose_style(title_line, title, issues)
+    if description:
+        check_prose_style(desc_line, description, issues)
+    if url:
+        reason = url_issue(url)
+        if reason:
+            issues.append(Issue(url_line, reason))
+    if title and not url:
         if title in STRUCTURAL:
             if description:
-                issues.append(Issue(2, f'"{title}" is a structural page and takes no description'))
+                issues.append(Issue(desc_line or 2, f'"{title}" is a structural page and takes no description'))
         elif not description:
             issues.append(Issue(2, "missing description"))
         elif not description.endswith("."):
-            issues.append(Issue(2, "description must end with a full stop"))
+            issues.append(Issue(desc_line or 2, "description must end with a full stop"))
     return title, match[0].count("\n")
 
 
@@ -94,11 +160,11 @@ def lint(text: str) -> list[Issue]:
             issues.append(Issue(n, "<br> used as a spacer"))
         if line.startswith("# "):
             issues.append(Issue(n, "H1 in the body; the page title belongs in frontmatter"))
+        if re.match(r"^#{3,6}\s+", line):
+            issues.append(Issue(n, "use plain H2 headings instead of H3-H6"))
         if re.match(r"^##\s+\*\*", line):
             issues.append(Issue(n, "bold H2 heading"))
-        label = re.match(r"^\*\*[^*].*\*\*:?\s*$", line) and not re.match(
-            r"^\*\*[^*]*\*\*[^*\s]", line
-        )
+        label = not line.startswith((" ", "\t")) and is_bold_label(line)
         if (line.startswith("## ") or label) and i > start and lines[i - 1]:
             kind = "bold label" if label else "H2"
             issues.append(Issue(n, f"{kind} needs an empty line before it"))
@@ -106,12 +172,7 @@ def lint(text: str) -> list[Issue]:
         prose = re.sub(r"`[^`]*`", "", line)
         prose = re.sub(r"\]\([^)]*\)", "]()", prose)
         prose = re.sub(r"<[^>]*>", "", prose)
-        if re.search("[‘’“”]", prose):
-            issues.append(Issue(n, "curly quote or apostrophe; use straight ' and \""))
-        if re.search(r"\S - \S", prose):
-            issues.append(Issue(n, "spaced hyphen used as a dash; use a comma, colon or unspaced em-dash", True))
-        if re.search(r" — |\S —\S|\S— \S", prose):
-            issues.append(Issue(n, "spaced em-dash; use an unspaced em-dash", True))
+        check_prose_style(n, prose, issues)
         if re.search(r"\b(?:this|the) resource\b", prose, re.I):
             issues.append(Issue(n, '"this resource" / "the resource": write about the subject directly', True))
         if title != CONNECTIONS and re.search(r"\b(?:Politics2|Economy2)\b", prose):
@@ -119,10 +180,9 @@ def lint(text: str) -> list[Issue]:
 
         for match in LINK.finditer(line):
             url = match[1] or match[2]
-            if RETIRED.search(url):
-                issues.append(Issue(n, f"link to a retired or unpublished host: {url}"))
-            elif RELATED.search(url) and not APPROVED.match(url):
-                issues.append(Issue(n, f"link outside the approved resource domains: {url}"))
+            reason = url_issue(url)
+            if reason:
+                issues.append(Issue(n, reason))
         if "{%" in line or ".gitbook/assets" in line:
             issues.append(Issue(n, "GitBook syntax left in an MDX page"))
         if re.search(r"\]\((?!https?:)[^)]*\.mdx?(?:#[^)]*)?\)", line):

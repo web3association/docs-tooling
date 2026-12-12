@@ -21,11 +21,17 @@ class TestStyle(unittest.TestCase):
             ("---\ntitle: Example\n---\n", "missing description"),
             ("---\ntitle: Example\ndescription: Text\n---\n", "full stop"),
             ('---\ntitle: "Glossary"\ndescription: Text.\n---\n', "structural page"),
+            ('---\ntitle: "Example’s page"\ndescription: "Text."\n---\n', "curly quote"),
+            ('---\ntitle: "Example"\ndescription: "It’s text."\n---\n', "curly quote"),
+            ("---\ntitle: Link\nurl: https://docs.treasuries.io/\n---\n", "retired"),
+            ("---\ntitle: Link\nurl: https://other.contributors.org/\n---\n", "outside the approved"),
         ]:
             with self.subTest(header=header):
                 self.assertIn(message, lint(header + "Body.\n")[0].message)
         self.assertEqual(lint('---\ntitle: "Page"\ndescription: "Text."\n---\n\nBody.\n'), [])
         self.assertEqual(lint("---\ntitle: Link\nurl: https://example.org/\n---\n"), [])
+        self.assertEqual(lint("---\ntitle: Link\nurl: https://docs.contributors.org/\n---\n"), [])
+        self.assertEqual(lint("---\ntitle: Hub\nurl: https://economy2.org/\n---\n"), [])
 
     def test_spacing_and_headings(self):
         for body, message in [
@@ -37,9 +43,11 @@ class TestStyle(unittest.TestCase):
             ("Text.\n\u200b\nNext", "spacer entity"),
             ("<br />", "used as a spacer"),
             ("# Heading", "H1"),
+            ("### Subheading", "H3-H6"),
             ("## **Heading**", "bold H2"),
             ("Text.\n## Heading", "H2 needs"),
             ("Text.\n**Label**", "bold label needs"),
+            ("Text.\n[**Book**](https://example.org) **(2020), Author**", "bold label needs"),
         ]:
             with self.subTest(body=body):
                 issues = lint(page(body))
@@ -47,6 +55,7 @@ class TestStyle(unittest.TestCase):
                 self.assertFalse(issues[0].warning)
                 self.assertIn(message, issues[0].message)
         self.assertEqual(lint(page("```\ncode\n\n\nmore\n```")), [])
+        self.assertEqual(lint(page("Text.\n**First** and **second**.")), [])
 
     def test_prose_and_links(self):
         for body, message in [
@@ -55,6 +64,7 @@ class TestStyle(unittest.TestCase):
             ("[Link](https://docs.treasuries.io/)", "retired"),
             ('<Card href="https://app.gitbook.com/a" />', "unpublished"),
             ("[Link](https://other.nationalism.io/)", "outside the approved"),
+            ("[Link](https://other.contributors.org/)", "outside the approved"),
             ("[Link](../topic.md#details)", "relative .md"),
             ("{% hint %}", "GitBook syntax"),
             ("![Image](.gitbook/assets/image.png)", "GitBook syntax"),
@@ -67,6 +77,9 @@ class TestStyle(unittest.TestCase):
                 self.assertIn(message, issues[0].message)
         self.assertEqual(lint(page("Economy2", "Connections to related resources")), [])
         self.assertEqual(lint(page("[Law](https://law.politics2.org/) [Topic](/topic)")), [])
+        self.assertEqual(lint(page("[Contributors](https://docs.contributors.org/)")), [])
+        self.assertEqual(lint(page("[Catalyst](https://docs.catalystcontributors.org/analysis/)")), [])
+        self.assertEqual(lint(page("| Role | Risk |\n| --- | --- |\n| Deciding | — |")), [])
         self.assertEqual(lint(page("~~~\n## **Heading**\n~~~\n`It’s code`")), [])
 
     def test_warnings_are_advisory(self):
