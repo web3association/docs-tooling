@@ -8,19 +8,18 @@ writes it back out as `<br>`, so the source stays the same in both directions.
 from pathlib import Path
 import re
 
-from mintlify_check import Issue, report
+from mintlify_check import Issue, is_bold_label, report
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 BREAK = re.compile(r"\s*<br\s*/?>\s*", re.I)
 HEADING = re.compile(r"#{1,6}\s")
-LABEL = re.compile(r"(\*\*|__)(?=\S).*?\S\1:?")
 OPEN_BLOCK = re.compile(r"\{%\s*(hint|tabs|tab|stepper|step|columns|column|expandable|code|updates|update)\b")
 CLOSE_BLOCK = re.compile(r"\{%\s*end")
 
 
 def spacing_issues(text: str) -> list[Issue]:
     """Report empty-line runs, malformed spacers and headings or labels without a spacer."""
-    lines = text.split("\n")
+    lines = text.removesuffix("\n").split("\n") if text else []
     start = 0
     if lines and lines[0] == "---" and "---" in lines[1:]:
         start = lines.index("---", 1) + 1
@@ -29,6 +28,7 @@ def spacing_issues(text: str) -> list[Issue]:
     gap = 0
     nested = 0
     titled = seen = spaced = False
+    last_break = 0
     for i in range(start, len(lines)):
         line, n = lines[i], i + 1
         if fence:
@@ -47,9 +47,14 @@ def spacing_issues(text: str) -> list[Issue]:
         if BREAK.fullmatch(line):
             if stripped != "<br>":
                 issues.append(Issue(n, "write the spacer as <br>, the form GitBook writes back"))
-            if not before or i + 1 >= len(lines) or lines[i + 1].strip():
+            if not seen:
+                issues.append(Issue(n, "leading <br> spacer at the start of the body"))
+            elif spaced:
+                issues.append(Issue(n, "repeated <br> spacer; use at most one"))
+            elif not before or (i + 1 < len(lines) and lines[i + 1].strip()):
                 issues.append(Issue(n, "a <br> spacer needs one empty line before and after it"))
             spaced = True
+            last_break = n
             continue
         if CLOSE_BLOCK.match(stripped):
             nested = max(nested - 1, 0)
@@ -57,7 +62,7 @@ def spacing_issues(text: str) -> list[Issue]:
         if top and not titled and line.startswith("# "):
             titled, seen, spaced = True, False, False
             continue
-        if top and seen and not spaced and (HEADING.match(line) or LABEL.fullmatch(stripped)):
+        if top and seen and not spaced and (HEADING.match(line) or is_bold_label(line)):
             kind = "heading" if HEADING.match(line) else "bold label"
             issues.append(Issue(n, f"{kind} has no <br> spacer before it", True))
         if OPEN_BLOCK.match(stripped) and not CLOSE_BLOCK.search(stripped[2:]):
@@ -66,6 +71,10 @@ def spacing_issues(text: str) -> list[Issue]:
         if opening:
             fence = opening[1]
         seen, spaced = True, False
+    if spaced:
+        issues.append(Issue(last_break, "trailing <br> spacer at the end of the page"))
+    elif gap > 1:
+        issues.append(Issue(len(lines) - gap + 1, f"{gap} empty lines in a row at the end of the page"))
     return issues
 
 
