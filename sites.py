@@ -130,7 +130,7 @@ SITES = (
             "real-world-land-tax-systems",
             "evidence-and-worked-examples",
             "policy-design-and-transition",
-            "background-and-related-reforms",
+            "background",
             "resources",
         ),
     ),
@@ -192,7 +192,7 @@ SITES = (
             "designing-a-better-tax-mix",
             "objections-evidence-and-open-questions",
             "background",
-            "background-and-resources",
+            "resources",
         ),
     ),
     Site(
