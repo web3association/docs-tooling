@@ -161,10 +161,11 @@ def default_alt_from_filename(asset_name: str) -> str:
 
 
 CODE_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+SPACER_BREAK = re.compile(r"\s*<br\s*/?>\s*", re.I)
 
 
 def collapse_blank_lines(text: str) -> str:
-    """GitBook saves a spacer paragraph as three empty lines. MDX needs one; CSS adds the gap."""
+    """Leave one empty line between blocks. A `<br>` spacer line counts as empty: CSS adds the gap."""
     out: list[str] = []
     fence = ""
     for line in text.split("\n"):
@@ -174,6 +175,8 @@ def collapse_blank_lines(text: str) -> str:
             if opening and opening[1][0] == fence[0] and len(opening[1]) >= len(fence):
                 fence = ""
             continue
+        if SPACER_BREAK.fullmatch(line):
+            line = ""
         if not line and out and not out[-1]:
             continue
         out.append(line)
