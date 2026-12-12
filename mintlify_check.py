@@ -83,6 +83,8 @@ def lint(text: str) -> list[Issue]:
         if in_code:
             continue
 
+        if not line and i > start + 1 and not lines[i - 1] and lines[i - 2]:
+            issues.append(Issue(n, "more than one empty line in a row"))
         if re.fullmatch(r"[ \t]+", line):
             issues.append(Issue(n, "blank line holds spaces or tabs"))
         if SPACER.search(line):

@@ -32,6 +32,7 @@ class TestStyle(unittest.TestCase):
             ("Text.\n", "ends with an empty line"),
             ("\nBody", "starts with more than one empty line"),
             ("Text.\n  \nNext", "spaces or tabs"),
+            ("Text.\n\n\n\n## Heading", "more than one empty line"),
             ("Text.\n&nbsp;\nNext", "spacer entity"),
             ("Text.\n\u200b\nNext", "spacer entity"),
             ("<br />", "used as a spacer"),
@@ -45,6 +46,7 @@ class TestStyle(unittest.TestCase):
                 self.assertEqual(len(issues), 1)
                 self.assertFalse(issues[0].warning)
                 self.assertIn(message, issues[0].message)
+        self.assertEqual(lint(page("```\ncode\n\n\nmore\n```")), [])
 
     def test_prose_and_links(self):
         for body, message in [
