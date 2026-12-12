@@ -1,0 +1,13 @@
+name: Verify GitBook and Mintlify
+description: Check generated pages, navigation, images and MDX style
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - name: Check documentation
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: python3 -B "$GITHUB_ACTION_PATH/check.py" --base "$BASE_SHA"
