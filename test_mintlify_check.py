@@ -75,7 +75,7 @@ class TestStyle(unittest.TestCase):
                 self.assertEqual(issues[0].line, 5)
                 self.assertFalse(issues[0].warning)
                 self.assertIn(message, issues[0].message)
-        self.assertEqual(lint(page("Economy2", "Connections to related resources")), [])
+        self.assertTrue(lint(page("Economy2", "Connections to related resources")))
         self.assertEqual(lint(page("Economy2", "Connections to related topics")), [])
         self.assertEqual(lint(page("[Law](https://law.politics2.org/) [Topic](/topic)")), [])
         self.assertEqual(lint(page("[Contributors](https://docs.contributors.org/)")), [])

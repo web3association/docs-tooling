@@ -1,4 +1,4 @@
-"""Verify generated files and apply the resource's MDX style policy."""
+"""Verify generated files and apply the documentation's MDX style policy."""
 
 import argparse
 from pathlib import Path

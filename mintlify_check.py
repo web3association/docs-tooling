@@ -9,16 +9,16 @@ import sys
 from urllib.parse import urlsplit
 
 
-# The page linking each topic to its related topics. Its earlier title is still accepted.
-CONNECTIONS = ("Connections to related topics", "Connections to related resources")
+# The page linking each topic to its related topics.
+CONNECTIONS = "Connections to related topics"
 STRUCTURAL = {
-    "Overview", "Foreword and disclaimers", *CONNECTIONS, "Glossary", "Sources and further reading",
+    "Overview", "Foreword and disclaimers", CONNECTIONS, "Glossary", "Sources and further reading",
 }
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 RETIRED_DOMAINS = ("treasuries.io", "web3economy.io")
 APPROVED_DOMAINS = ("economy2.org", "politics2.org", "web3treasuries.org")
 APPROVED_HOSTS = ("docs.nationalism.io", "docs.contributionism.io", "docs.contributors.org")
-RESOURCE_DOMAINS = (
+DOCS_DOMAINS = (
     *APPROVED_DOMAINS,
     "nationalism.io",
     "contributionism.io",
@@ -42,7 +42,7 @@ def host_matches(host: str, domain: str) -> bool:
 
 
 def url_issue(url: str) -> str | None:
-    """Return an error message if a resource URL targets a retired or unapproved host."""
+    """Return an error message if a documentation URL targets a retired or unapproved host."""
     host = (urlsplit(url).hostname or "").lower()
     if not host:
         return None
@@ -52,8 +52,8 @@ def url_issue(url: str) -> str | None:
         return f"link to a retired or unpublished host: {url}"
     if host in APPROVED_HOSTS or any(host_matches(host, domain) for domain in APPROVED_DOMAINS):
         return None
-    if any(host_matches(host, domain) for domain in RESOURCE_DOMAINS):
-        return f"link outside the approved resource domains: {url}"
+    if any(host_matches(host, domain) for domain in DOCS_DOMAINS):
+        return f"link outside the approved documentation domains: {url}"
     return None
 
 
@@ -176,7 +176,7 @@ def lint(text: str) -> list[Issue]:
         check_prose_style(n, prose, issues)
         if re.search(r"\b(?:this|the) resource\b", prose, re.I):
             issues.append(Issue(n, '"this resource" / "the resource": write about the subject directly', True))
-        if title not in CONNECTIONS and re.search(r"\b(?:Politics2|Economy2)\b", prose):
+        if title != CONNECTIONS and re.search(r"\b(?:Politics2|Economy2)\b", prose):
             issues.append(Issue(n, 'Politics2/Economy2 named outside "Connections to related topics"'))
 
         for match in LINK.finditer(line):

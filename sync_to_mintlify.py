@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert a resource's GitBook Markdown to Mintlify pages, navigation and images."""
+"""Convert a topic's GitBook Markdown to Mintlify pages, navigation and images."""
 
 from __future__ import annotations
 
@@ -665,7 +665,7 @@ class Converter:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, nargs="?", default=Path.cwd(), help="Resource checkout")
+    parser.add_argument("root", type=Path, nargs="?", default=Path.cwd(), help="Topic checkout")
     parser.add_argument("--check", action="store_true", help="Report differences without writing")
     args = parser.parse_args()
     root = args.root.resolve()
