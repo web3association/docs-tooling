@@ -9,9 +9,10 @@ import sys
 from urllib.parse import urlsplit
 
 
-CONNECTIONS = "Connections to related resources"
+# The page linking each topic to its related topics. Its earlier title is still accepted.
+CONNECTIONS = ("Connections to related topics", "Connections to related resources")
 STRUCTURAL = {
-    "Overview", "Foreword and disclaimers", CONNECTIONS, "Glossary", "Sources and further reading",
+    "Overview", "Foreword and disclaimers", *CONNECTIONS, "Glossary", "Sources and further reading",
 }
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 RETIRED_DOMAINS = ("treasuries.io", "web3economy.io")
@@ -175,8 +176,8 @@ def lint(text: str) -> list[Issue]:
         check_prose_style(n, prose, issues)
         if re.search(r"\b(?:this|the) resource\b", prose, re.I):
             issues.append(Issue(n, '"this resource" / "the resource": write about the subject directly', True))
-        if title != CONNECTIONS and re.search(r"\b(?:Politics2|Economy2)\b", prose):
-            issues.append(Issue(n, 'Politics2/Economy2 named outside "Connections to related resources"'))
+        if title not in CONNECTIONS and re.search(r"\b(?:Politics2|Economy2)\b", prose):
+            issues.append(Issue(n, 'Politics2/Economy2 named outside "Connections to related topics"'))
 
         for match in LINK.finditer(line):
             url = match[1] or match[2]
