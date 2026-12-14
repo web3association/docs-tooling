@@ -49,6 +49,7 @@ SITES = (
             "argument",
             "looking-ahead",
             "related-resources",
+            "related-topics",
         ),
         home="about",
         summary_routes=False,
@@ -65,6 +66,7 @@ SITES = (
             "contributions",
             "incentives",
             "related-resources",
+            "related-topics",
         ),
         home="readme",
         use_card_labels=False,
@@ -114,6 +116,7 @@ SITES = (
         (
             "approaches",
             "related-resources",
+            "related-topics",
         ),
         summary_routes=False,
         strip_header_widths=False,
@@ -205,6 +208,7 @@ SITES = (
             "running-and-improving-a-treasury",
             "resources",
             "related-resources",
+            "related-topics",
         ),
     ),
     Site(
@@ -212,6 +216,7 @@ SITES = (
         (
             "approaches",
             "related-resources",
+            "related-topics",
         ),
         summary_routes=False,
         use_card_labels=False,
