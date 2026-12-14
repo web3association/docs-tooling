@@ -48,7 +48,6 @@ SITES = (
         (
             "argument",
             "looking-ahead",
-            "related-resources",
             "related-topics",
         ),
         home="about",
@@ -65,7 +64,6 @@ SITES = (
             "approaches",
             "contributions",
             "incentives",
-            "related-resources",
             "related-topics",
         ),
         home="readme",
@@ -115,7 +113,6 @@ SITES = (
         "income", "Income", "income",
         (
             "approaches",
-            "related-resources",
             "related-topics",
         ),
         summary_routes=False,
@@ -207,7 +204,6 @@ SITES = (
             "web3-treasuries",
             "running-and-improving-a-treasury",
             "resources",
-            "related-resources",
             "related-topics",
         ),
     ),
@@ -215,7 +211,6 @@ SITES = (
         "treasury-governance", "Governance", "governance",
         (
             "approaches",
-            "related-resources",
             "related-topics",
         ),
         summary_routes=False,
