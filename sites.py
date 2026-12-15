@@ -51,7 +51,6 @@ SITES = (
             "looking-ahead",
             "related-topics",
         ),
-        home="about",
         summary_routes=False,
         copy_all_assets=True,
         strip_header_widths=False,
@@ -67,7 +66,6 @@ SITES = (
             "incentives",
             "related-topics",
         ),
-        home="readme",
         use_card_labels=False,
     ),
     Site(
