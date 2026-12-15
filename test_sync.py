@@ -91,7 +91,10 @@ class TestSync(unittest.TestCase):
         self.assertTrue(c.sync(check=True))
         cfg = json.loads((self.root / "docs.json").read_text())
         self.assertEqual(cfg["theme"], "mint")
-        self.assertEqual(cfg["navigation"]["groups"][1]["pages"], ["background/old"])
+        self.assertEqual(
+            cfg["navigation"],
+            {"pages": ["overview", {"group": "Details", "pages": ["background/old"]}]},
+        )
         page = self.root / "background/old.mdx"
         self.assertIn("[Home](/overview)", page.read_text())
         stale = page.with_name("stale.mdx")

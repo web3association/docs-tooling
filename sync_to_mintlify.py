@@ -457,8 +457,9 @@ class Converter:
         self,
         summary_text: str,
         route_by_md: dict[str, str],
-    ) -> tuple[list[dict], list[tuple[str, str, str]], list[dict[str, str]]]:
+    ) -> tuple[list, list[dict], list[tuple[str, str, str]], list[dict[str, str]]]:
         navbar_links: list[dict[str, str]] = []
+        top_items: list[tuple[int, str, str]] = []
         groups: list[dict] = []
         external_stubs: list[tuple[str, str, str]] = []
 
@@ -490,19 +491,21 @@ class Converter:
                 continue
             item = re.match(r"^(\s*)\*\s+\[([^\]]+)\]\(([^)]+)\)\s*$", line)
             if item:
-                if current_group_name is None:
-                    if self.site.association:
-                        continue
-                    current_group_name = self.site.title
                 indent = len(item.group(1))
                 label = normalize_shortcodes(item.group(2).strip())
                 target = item.group(3).strip()
                 if target.startswith("<") and target.endswith(">"):
                     target = target[1:-1]
+                if current_group_name is None:
+                    if self.site.association:
+                        continue
+                    top_items.append((indent, label, target))
+                    continue
                 current_items.append((indent, label, target))
 
         flush_group()
-        return groups, external_stubs, navbar_links
+        top_pages = self.build_nav_tree(top_items, slugify(self.site.title), route_by_md, external_stubs)
+        return top_pages, groups, external_stubs, navbar_links
 
     def build_nav_tree(
         self,
@@ -584,14 +587,17 @@ class Converter:
                 referenced_assets,
             )
 
-        groups, external_stubs, navbar_links = self.parse_summary(summary_text, route_by_md)
+        top_pages, groups, external_stubs, navbar_links = self.parse_summary(summary_text, route_by_md)
         for stub_rel, label, url in external_stubs:
             text_outputs[stub_rel] = f'---\ntitle: "{yaml_escape(label)}"\nurl: {url}\n---\n'
 
         docs_cfg = json.loads((self.root / "docs.json").read_text(encoding="utf-8"))
         if navbar_links:
             docs_cfg["navbar"] = {"links": navbar_links}
-        docs_cfg["navigation"] = {"groups": groups}
+        if top_pages:
+            docs_cfg["navigation"] = {"pages": [*top_pages, *groups]}
+        else:
+            docs_cfg["navigation"] = {"groups": groups}
         text_outputs["docs.json"] = json.dumps(docs_cfg, indent=2, ensure_ascii=False) + "\n"
 
         binary_outputs: dict[str, bytes] = {}
