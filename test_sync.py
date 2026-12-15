@@ -43,6 +43,8 @@ class TestSync(unittest.TestCase):
                 c = self.fixture(site.repository)
                 text, _ = c.build_desired_outputs()
                 self.assertIn(site.home + ".mdx", text)
+                if not site.association:
+                    self.assertEqual(site.home, "overview")
 
     def test_gitbook_spacers_become_single_empty_lines(self):
         c = self.fixture("tax")
