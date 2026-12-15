@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 # The page linking each topic to its related topics.
 CONNECTIONS = "Connections to related topics"
 STRUCTURAL = {
-    "Overview", "Foreword and disclaimers", CONNECTIONS, "Glossary", "Sources and further reading",
+    "Overview", "Scope", "Foreword and disclaimers", CONNECTIONS, "Glossary", "Sources and further reading",
 }
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 RETIRED_DOMAINS = ("treasuries.io", "web3economy.io")

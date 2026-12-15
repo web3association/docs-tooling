@@ -21,6 +21,7 @@ class TestStyle(unittest.TestCase):
             ("---\ntitle: Example\n---\n", "missing description"),
             ("---\ntitle: Example\ndescription: Text\n---\n", "full stop"),
             ('---\ntitle: "Glossary"\ndescription: Text.\n---\n', "structural page"),
+            ('---\ntitle: "Scope"\ndescription: Text.\n---\n', "structural page"),
             ('---\ntitle: "Example’s page"\ndescription: "Text."\n---\n', "curly quote"),
             ('---\ntitle: "Example"\ndescription: "It’s text."\n---\n', "curly quote"),
             ("---\ntitle: Link\nurl: https://docs.treasuries.io/\n---\n", "retired"),
@@ -29,6 +30,7 @@ class TestStyle(unittest.TestCase):
             with self.subTest(header=header):
                 self.assertIn(message, lint(header + "Body.\n")[0].message)
         self.assertEqual(lint('---\ntitle: "Page"\ndescription: "Text."\n---\n\nBody.\n'), [])
+        self.assertEqual(lint('---\ntitle: "Scope"\n---\n\nBody.\n'), [])
         self.assertEqual(lint("---\ntitle: Link\nurl: https://example.org/\n---\n"), [])
         self.assertEqual(lint("---\ntitle: Link\nurl: https://docs.contributors.org/\n---\n"), [])
         self.assertEqual(lint("---\ntitle: Hub\nurl: https://economy2.org/\n---\n"), [])

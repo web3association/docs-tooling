@@ -28,6 +28,7 @@ SITES = (
     Site(
         "contributionism", "Contributionism", "gitbook",
         (
+            "introduction",
             "introduction-and-scope",
             "reconsidering-perpetual-ownership",
             "considering-the-need-for-contribution-linked-rights",
@@ -122,6 +123,7 @@ SITES = (
     Site(
         "land", "Land", "land",
         (
+            "introduction",
             "introduction-and-scope",
             "land-and-ownership",
             "problems-with-current-land-arrangements",
@@ -184,6 +186,7 @@ SITES = (
     Site(
         "tax", "Tax", "docs",
         (
+            "introduction",
             "introduction-and-scope",
             "the-main-types-of-tax",
             "problems-with-distortionary-taxes",
