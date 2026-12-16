@@ -8,7 +8,7 @@ Use Python 3.11 and Git. All scripts use only the Python standard library. Clone
 
 ```sh
 git clone https://github.com/web3association/docs-tooling.git
-cd tax
+cd economy2-tax
 python3 ../docs-tooling/check.py
 ```
 

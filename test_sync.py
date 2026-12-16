@@ -47,7 +47,7 @@ class TestSync(unittest.TestCase):
                     self.assertEqual(site.home, "overview")
 
     def test_gitbook_spacers_become_single_empty_lines(self):
-        c = self.fixture("tax")
+        c = self.fixture("economy2-tax")
         (c.source / "README.md").write_text(
             "# Overview\n\nFirst.\n\n\n\n## Section\n\nText.\n\n\n\n**Label**\n\n"
             "```\ncode\n\n\nmore\n```\n"
@@ -59,7 +59,7 @@ class TestSync(unittest.TestCase):
         self.assertEqual(lint(page), [])
 
     def test_br_spacers_match_empty_lines(self):
-        c = self.fixture("tax")
+        c = self.fixture("economy2-tax")
         outputs = []
         for gap in ("\n\n", "<br>\n\n"):
             (c.source / "README.md").write_text(
@@ -70,7 +70,7 @@ class TestSync(unittest.TestCase):
         self.assertIn("a<br />break", outputs[1])
 
     def test_source_spacing_check(self):
-        c = self.fixture("tax")
+        c = self.fixture("economy2-tax")
         (c.source / "README.md").write_text("# Overview\n\nFirst.\n\n\n\n## Section\n")
         self.assertFalse(check_sources(c.root, c.site.source))
         (c.source / "README.md").write_text("# Overview\n\nFirst.\n\n<br>\n\n## Section\n")
@@ -82,7 +82,7 @@ class TestSync(unittest.TestCase):
             identify_site(self.root)
 
     def test_sync_check_and_cleanup(self):
-        c = self.fixture("tax")
+        c = self.fixture("economy2-tax")
         (c.source / "SUMMARY.md").write_text(
             '* [Overview](README.md)\n## Details <a id="background"></a>\n* [Detail](old.md)\n'
         )
@@ -110,7 +110,7 @@ class TestSync(unittest.TestCase):
         self.assertTrue(c.sync(check=True))
 
     def test_asset_names_and_bytes(self):
-        c = self.fixture("tax")
+        c = self.fixture("economy2-tax")
         c.assets.mkdir(parents=True)
         (c.assets / "A B.PNG").write_bytes(b"image")
         (c.source / "README.md").write_text(
@@ -124,7 +124,7 @@ class TestSync(unittest.TestCase):
         self.assertFalse(c.sync(check=True))
 
     def test_contributors_keeps_static_assets(self):
-        c = self.fixture("contributors")
+        c = self.fixture("web3treasuries-contributors")
         favicon = self.root / "images/favicon.png"
         favicon.parent.mkdir()
         favicon.write_bytes(b"icon")
@@ -132,7 +132,7 @@ class TestSync(unittest.TestCase):
         self.assertEqual(favicon.read_bytes(), b"icon")
 
     def test_outside_route_rejected_before_writes(self):
-        c = self.fixture("tax")
+        c = self.fixture("economy2-tax")
         (c.source / "SUMMARY.md").write_text('## Group <a id="../escape"></a>\n* [Page](p.md)\n')
         (c.source / "p.md").write_text("# Page\n")
         with self.assertRaises(ValueError):

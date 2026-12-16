@@ -45,7 +45,7 @@ SITES = (
         ),
     ),
     Site(
-        "contributors", "Contributors", "contributors",
+        "web3treasuries-contributors", "Contributors", "contributors",
         (
             "argument",
             "looking-ahead",
@@ -58,7 +58,7 @@ SITES = (
         navbar_groups=("🙋 Contributors", "Contributors"),
     ),
     Site(
-        "funding", "Funding", "funding",
+        "web3treasuries-funding", "Funding", "funding",
         (
             "process",
             "approaches",
@@ -69,7 +69,7 @@ SITES = (
         use_card_labels=False,
     ),
     Site(
-        "governance", "Governance", "gitbook",
+        "politics2-governance", "Governance", "gitbook",
         (
             "introduction",
             "understanding-public-decisions",
@@ -89,7 +89,7 @@ SITES = (
         ),
     ),
     Site(
-        "identity", "Identity", "gitbook",
+        "politics2-identity", "Identity", "gitbook",
         (
             "introduction",
             "understanding-identity",
@@ -109,7 +109,7 @@ SITES = (
         ),
     ),
     Site(
-        "income", "Income", "income",
+        "web3treasuries-income", "Income", "income",
         (
             "approaches",
             "related-topics",
@@ -119,7 +119,7 @@ SITES = (
         use_card_labels=False,
     ),
     Site(
-        "land", "Land", "land",
+        "economy2-land", "Land", "land",
         (
             "introduction",
             "introduction-and-scope",
@@ -135,7 +135,7 @@ SITES = (
         ),
     ),
     Site(
-        "law", "Law", "gitbook",
+        "politics2-law", "Law", "gitbook",
         (
             "introduction",
             "understanding-law",
@@ -151,7 +151,7 @@ SITES = (
         ),
     ),
     Site(
-        "money", "Money", "gitbook",
+        "economy2-money", "Money", "gitbook",
         (
             "introduction",
             "money",
@@ -164,7 +164,7 @@ SITES = (
         spreadsheet_label="Open the comparison spreadsheet",
     ),
     Site(
-        "nationalism", "Nationalism", "gitbook",
+        "politics2-nationalism", "Nationalism", "gitbook",
         (
             "introduction",
             "understanding-nations-and-nationalism",
@@ -182,7 +182,7 @@ SITES = (
         ),
     ),
     Site(
-        "tax", "Tax", "docs",
+        "economy2-tax", "Tax", "docs",
         (
             "introduction",
             "introduction-and-scope",
@@ -197,7 +197,7 @@ SITES = (
         ),
     ),
     Site(
-        "treasuries", "Treasuries", "gitbook",
+        "web3treasuries", "Treasuries", "gitbook",
         (
             "introduction",
             "treasuries",
@@ -209,7 +209,7 @@ SITES = (
         ),
     ),
     Site(
-        "treasury-governance", "Governance", "governance",
+        "web3treasuries-governance", "Governance", "governance",
         (
             "approaches",
             "related-topics",
