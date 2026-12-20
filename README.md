@@ -1,8 +1,31 @@
 # Documentation tooling
 
-One converter and one style checker serve the GitBook and Mintlify repositories in the Web3 Association organisation. Each topic keeps its GitBook source, generated Mintlify files and publishing configuration on `main`. The GitHub Action only checks files. It never writes to a topic's branch.
+One converter and one style checker serve the GitBook and Mintlify repositories in the Web3 Association organisation. Topics using the original layout keep its GitBook source, generated Mintlify files and publishing configuration on `main`. The GitHub Action only checks files. It never writes to a topic's branch.
 
-## Work locally
+## Generic Markdown topics
+
+For a topic with `navigation.md` and `content/`, run the pinned version of
+`python3.11 /path/to/docs-tooling/build_sites.py build` in the topic root.
+Use a fresh output path. The command validates navigation and local links,
+stages GitBook and Mintlify together for the existing checks and exports
+separate `gitbook/` and `mintlify/` trees. The topic workflow retains them as
+an artifact. Keep source edits on the topic branch.
+
+The GitBook settings preserve root or space redirects. In
+`publishing/gitbook/layout.json`, `fragments` preserves section anchors,
+`images` records width, left alignment and attached labels by filename,
+`cards` and `embeds` list standalone link targets and `spaceBefore` maps
+page paths to paragraph prefixes needing extra spacing. All are optional.
+The Mintlify template supplies branding and redirects. Navigation comes
+from the Markdown table of contents.
+
+Only the trusted main-branch publishing job should run `bash tools/publish.sh build`.
+It checks the remote main revision, skips unchanged outputs and pushes both
+updated trees atomically. Review unexpected branch tips before retrying.
+During migration seed both branches from a checked artifact and switch the
+services before merging the source change.
+
+## Original layout
 
 Use Python 3.11 and Git. All scripts use only the Python standard library. Clone this repository once alongside the topic checkouts.
 
