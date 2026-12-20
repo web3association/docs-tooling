@@ -25,6 +25,9 @@ class Site:
 
 
 SITES = (
+    # Local drafts have the same display name and distinct GitBook directories.
+    Site("economy2-intelligence", "Intelligence", "intelligence-economy2", ()),
+    Site("politics2-intelligence", "Intelligence", "intelligence-politics2", ()),
     Site(
         "contributionism", "Contributionism", "gitbook",
         (
