@@ -25,6 +25,9 @@ class Site:
 
 
 SITES = (
+    # The Intelligence topics have the same display name and distinct GitBook directories.
+    Site("economy2-intelligence", "Intelligence", "intelligence-economy2", ()),
+    Site("politics2-intelligence", "Intelligence", "intelligence-politics2", ()),
     Site(
         "contributionism", "Contributionism", "gitbook",
         (
@@ -162,6 +165,39 @@ SITES = (
             "resources",
         ),
         spreadsheet_label="Open the comparison spreadsheet",
+    ),
+    Site(
+        "economy2-networks", "Networks", "gitbook",
+        (
+            "choosing-a-network",
+            "evidence-and-adoption",
+            "governance-and-exit",
+            "how-transfers-work",
+            "introduction",
+            "resources",
+            "web3-network-coins",
+            "web3-networks",
+        ),
+        spreadsheet_label="Open the comparison spreadsheet",
+    ),
+    Site(
+        "economy2-organisations", "Organisations", "gitbook",
+        (
+            "choosing-a-reform",
+            "choosing-an-organisational-design",
+            "evidence-from-organisations",
+            "governance-and-accountability",
+            "implementation-and-organisational-lifecycle",
+            "introduction",
+            "organisations-and-the-wider-economy",
+            "ownership-and-control",
+            "resources",
+            "superintelligence-and-organisations",
+            "temporary-financial-and-governance-rights",
+            "valuing-and-rewarding-contributions",
+            "which-contributions-justify-which-rights",
+            "worked-examples-and-evaluation",
+        ),
     ),
     Site(
         "politics2-nationalism", "Nationalism", "gitbook",

@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from build_sites import gitbook_page, summary
+from sites import identify_site
 
 
 class TestExports(unittest.TestCase):
@@ -12,6 +13,13 @@ class TestExports(unittest.TestCase):
         self.root = Path(temp.name).resolve()
         (self.root / "content/part").mkdir(parents=True)
         self.pages = {"overview.md": "# Overview\n", "part/README.md": "# Part\n"}
+
+    def test_intelligence_projects(self):
+        config = self.root / "gitbook-docs.yaml"
+        for project in ("economy2", "politics2"):
+            config.write_text(f"site:\n  title: Intelligence\n  structure:\n"
+                              f"    - content:\n        directory: ./intelligence-{project}\n")
+            self.assertEqual(identify_site(self.root).repository, project + "-intelligence")
 
     def test_navigation(self):
         nav = ("# Contents\n\n## Start\n\n* [Overview](content/overview.md)\n"
