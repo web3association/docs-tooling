@@ -37,6 +37,15 @@ class TestSync(unittest.TestCase):
         self.assertEqual(converter.site.repository, repo)
         return converter
 
+    def test_networks_and_organisations_share_the_gitbook_directory(self):
+        networks = self.fixture("economy2-networks")
+        self.assertIn("how-transfers-work", networks.site.managed_roots)
+        self.assertEqual(networks.site.spreadsheet_label, "Open the comparison spreadsheet")
+        organisations = self.fixture("economy2-organisations")
+        self.assertEqual(networks.source, organisations.source)
+        self.assertIn("ownership-and-control", organisations.site.managed_roots)
+        self.assertFalse(organisations.site.spreadsheet_label)
+
     def test_profiles_and_home_pages(self):
         for site in SITES:
             with self.subTest(repo=site.repository):
